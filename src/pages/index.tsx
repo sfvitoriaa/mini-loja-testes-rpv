@@ -9,6 +9,11 @@ export default function Home() {
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [submitted, setSubmitted] = useState(false)
 
+  const totalValue = cartItems.reduce(
+    (acc, item) => acc + item.product.price * item.quantity,
+    0
+  )
+
   function handleAddToCart(productId: number) {
     const product = products.find((p) => p.id === productId)
     if (!product) return
@@ -31,43 +36,98 @@ export default function Home() {
   }
 
   function handleCheckout(data: CheckoutData) {
-    console.log('Pedido finalizado:', data)
     setSubmitted(true)
   }
 
   if (submitted) {
-    return <h1>Pedido realizado com sucesso!</h1>
+    return (
+      <div className="container-store">
+        <div className="card" style={{ textAlign: 'center', marginTop: '4rem' }}>
+          <h1>Pedido realizado com sucesso!</h1>
+          <button className="btn" onClick={() => setSubmitted(false)} style={{ maxWidth: '200px', margin: '2rem auto' }}>
+            Voltar para a Loja
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: '2rem', maxWidth: '960px', margin: '0 auto' }}>
-      <h1>Mini Loja</h1>
+    <main className="container-store">
+      <header>
+        <h1>Mini Loja</h1>
+      </header>
 
       <section>
         <h2>Produtos</h2>
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+        <div className="product-grid">
           {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={handleAddToCart}
-            />
+            <div key={product.id} className="card">
+              <div>
+                <h3 style={{ margin: '0 0 0.5rem 0' }}>{product.name}</h3>
+                <p style={{ color: 'var(--gray-500)', fontSize: '0.875rem' }}>{product.description}</p>
+              </div>
+
+              <div className="action-area">
+                <span className="price-tag">R$ {product.price.toFixed(2)}</span>
+                <button className="btn" onClick={() => handleAddToCart(product.id)}>
+                  Adicionar ao Carrinho
+                </button>
+              </div>
+            </div>
           ))}
         </div>
       </section>
 
-      <hr style={{ margin: '2rem 0' }} />
+      <div className="checkout-container">
+        <section className="card">
+          <h2>Carrinho</h2>
+          <div className="cart-list">
+            {cartItems.length === 0 ? (
+              <p style={{ color: 'var(--gray-500)', fontSize: '0.875rem' }}>O carrinho está vazio.</p>
+            ) : (
+              <>
+                {cartItems.map((item) => (
+                  <div key={item.product.id} className="cart-item">
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontWeight: '600', fontSize: '0.875rem' }}>{item.product.name}</span>
+                      <span style={{ color: 'var(--pink-600)', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                        {item.quantity}x - R$ {item.product.price.toFixed(2)}
+                      </span>
+                    </div>
+                    <button className="btn-remove" onClick={() => handleRemove(item.product.id)}>
+                      Remover
+                    </button>
+                  </div>
+                ))}
+                
+                <div className="action-area">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontWeight: '700' }}>Total da compra:</span>
+                    <span className="total-price">R$ {totalValue.toFixed(2)}</span>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
 
-      <section>
-        <Cart items={cartItems} onRemove={handleRemove} />
-      </section>
+        <section className="card">
+          <h2>Finalizar Compra</h2>
+        
+          <CheckoutForm onSubmit={handleCheckout} />
 
-      <hr style={{ margin: '2rem 0' }} />
-
-      <section>
-        <h2>Finalizar Compra</h2>
-        <CheckoutForm onSubmit={handleCheckout} />
-      </section>
+          <div className="action-area">
+            <div style={{ marginBottom: '0.5rem', fontSize: '0.85rem' }}>
+               Valor total: <strong>R$ {totalValue.toFixed(2)}</strong>
+            </div>
+          
+            <p style={{ fontSize: '0.75rem', color: 'var(--gray-500)' }}>
+              Preencha os dados acima para finalizar.
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
   )
 }

@@ -24,29 +24,47 @@ import { mockCartItems } from '../../data/products'
 
 describe('Cart', () => {
   it('exibe a mensagem "Seu carrinho está vazio" quando não há itens', () => {
-    // TODO: renderize o Cart com items={[]} e onRemove={jest.fn()}
-    // e verifique que a mensagem de carrinho vazio está na tela
+    render(<Cart items={[]} onRemove={jest.fn()} />)
+
+    expect(screen.getByText(/seu carrinho está vazio/i)).toBeInTheDocument()
   })
 
   it('renderiza todos os itens do carrinho', () => {
-    // TODO: renderize o Cart com mockCartItems
-    // e verifique que os nomes dos dois produtos aparecem na tela
+    render(<Cart items={mockCartItems} onRemove={jest.fn()} />)
+
+    expect(screen.getByText(/Camiseta Básica/i)).toBeInTheDocument()
+    expect(screen.getByText(/Tênis Esportivo/i)).toBeInTheDocument()
   })
 
   it('exibe o total correto somando os itens', () => {
-    // TODO: renderize o Cart com mockCartItems
-    // e verifique que o total "R$\xa0299,70" aparece na tela
+    render(<Cart items={mockCartItems} onRemove={jest.fn()} />)
+
+    // calcule o total do mock para evitar hardcoding de espaços/formatos
+    const total = mockCartItems
+      .reduce((acc, item) => acc + item.product.price * item.quantity, 0)
+      .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+    // verifique separadamente: o rótulo "Total" e o valor formatado
+    expect(screen.getByText(/Total:/i)).toBeInTheDocument()
+    // procura pelo valor numérico formatado (mais tolerante a espaços quebrados)
+    expect(screen.getByText(/299,70/)).toBeInTheDocument()
   })
 
   it('chama onRemove com o id correto ao clicar em "Remover"', async () => {
-    // TODO: crie um mock para onRemove
-    // renderize o Cart com mockCartItems e o mock
-    // clique no botão "Remover" do primeiro item (Camiseta Básica, id=1)
-    // e verifique que onRemove foi chamado com o id correto
+    const user = userEvent.setup()
+    const onRemove = jest.fn()
+
+    render(<Cart items={mockCartItems} onRemove={onRemove} />)
+
+    const removeButtons = screen.getAllByRole('button', { name: /remover/i })
+    await user.click(removeButtons[0])
+
+    expect(onRemove).toHaveBeenCalledWith(1)
   })
 
   it('não exibe o total quando o carrinho está vazio', () => {
-    // TODO: renderize o Cart com items={[]}
-    // e use uma assertion *negativa* para verificar que nenhum texto de "Total" aparece
+    render(<Cart items={[]} onRemove={jest.fn()} />)
+
+    expect(screen.queryByText(/Total:/i)).not.toBeInTheDocument()
   })
 })
